@@ -11,9 +11,9 @@ if (!isset($_SESSION['usuario_id'])) {
 // Obtener rol del usuario para permisos
 $rol = $_SESSION['usuario_rol'];
 $fecha_limite = $_SESSION['activacion']; // Fecha límite de activación desde la sesión
-echo $fecha_limite; 
+
 $fecha_actual = date('Y-m-d'); // Fecha actual
-echo "fecha actual: " . $fecha_actual;
+
 $base_url = '../';
 include '../includes/header.php'; // Incluye el encabezado HTML
 ?>
