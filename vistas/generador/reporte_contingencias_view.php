@@ -837,21 +837,7 @@ if($reporte_confirmado): ?>
     unset($_SESSION['modal_titulo']);
     endif; ?>
 
-    <script>
-        // Mostrar modal automáticamente al cargar la página
-        document.addEventListener('DOMContentLoaded', function() {
-            var modal = new bootstrap.Modal(document.getElementById('modalConfirmacion'));
-            modal.show();
-            
-            // Redirigir después de cerrar el modal si es necesario
-            document.getElementById('modalConfirmacion').addEventListener('hidden.bs.modal', function () {
-                <?php if ($_SESSION['modal_tipo'] == 'completado'): ?>
-                    // Para completado, ya redirigimos desde PHP, pero si no funciona:
-                    // window.location.href = '../../vistas/generador/listado_generadores_view.php';
-                <?php endif; ?>
-            });
-        });
-    </script>
+    
 
     
                           

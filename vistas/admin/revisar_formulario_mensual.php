@@ -39,7 +39,7 @@ $mensajeBloqueo = '';
 
 // ✅ NUEVA LÓGICA: Bloquear si está pendiente y la fecha límite pasó (20 de febrero)
 if ($estadoMensual === 'pendiente') {
-    $fechaLimite = date('Y-m-d', strtotime(date('Y') . '-10-20')); // 20 de febrero del año actual
+    $fechaLimite = $_SESSION['activacion']; // 20 de febrero del año actual
     $fechaActual = date('Y-m-d');
     
     // Si la fecha actual es mayor a la fecha límite (20 de febrero)
@@ -213,8 +213,9 @@ include '../../includes/header.php';
                 </div>
 
                 <!-- Datos del reporte mensual en 2 columnas -->
-                <h6 class="text-muted mb-3">Datos del Reporte Mensual (kg)</h6>
-                <div class="meses-grid">
+                <!-- Datos del reporte mensual -->
+                <h6 class="text-muted mb-3">Cantidad de residuos peligrosos generados en atención en salud y otras actividades por mes (kg)</h6>
+                <div class="row g-3">   <!-- ← Cambio: grid de 4 columnas -->
                     <?php
                     $meses = [
                         1 => 'Enero', 2 => 'Febrero', 3 => 'Marzo', 4 => 'Abril',
@@ -231,12 +232,15 @@ include '../../includes/header.php';
                             }
                         }
                     ?>
-                    <div class="mes-item">
-                        <span class="mes-nombre"><?= $nombre_mes ?></span>
-                        <input type="number" step="0.01" min="0" 
-                               value="<?= $valor_actual ?>"
-                               class="form-control form-control-sm mes-cantidad" 
-                               disabled>
+                    <div class="col-6 col-md-3">   <!-- ← Cambio: 4 por fila en desktop -->
+                        <div class="mes-item">
+                            <span class="mes-nombre"><?= $nombre_mes ?></span>
+                            <input type="number" step="0.01" min="0" 
+                                name="meses[<?= $id_mes ?>]" 
+                                value="<?= $valor_actual ?>"
+                                class="form-control form-control-sm mes-cantidad text-end" readonly>                                        
+                                
+                        </div>
                     </div>
                     <?php endforeach; ?>
                 </div>

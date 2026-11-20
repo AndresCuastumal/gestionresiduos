@@ -10,11 +10,11 @@
         </footer>
 
         <!-- Scripts globales -->
-        <script src="/assets/js/main.js"></script>
+        <script src="<?= $base_url; ?>assets/js/main.js"></script>
         
         <!-- Script específico para la página -->
         <?php if (isset($page_script)): ?>
-            <script src="/assets/js/<?php echo $page_script; ?>"></script>
+            <script src="<?= $base_url; ?>assets/js/<?php echo $page_script; ?>"></script>
         <?php endif; ?>
     </body>
 </html>

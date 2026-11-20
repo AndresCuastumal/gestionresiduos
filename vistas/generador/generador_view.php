@@ -92,7 +92,7 @@ include '../../includes/header.php';
                         });
                     });
                     </script>
-                    <?php unset($_SESSION['mensaje_exito']); ?>
+                <?php unset($_SESSION['mensaje_exito']); ?>
                 <?php endif; ?>
 
                 <form method="POST" id="formGenerador">

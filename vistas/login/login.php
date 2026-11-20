@@ -20,6 +20,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
     
     if ($user && password_verify($password, $user['password'])) {
+        $activacionapp = $conn->prepare("SELECT * FROM activacion WHERE id = 1");
+        $activacionapp->execute();
+        $activacion = $activacionapp->fetch(PDO::FETCH_ASSOC);
+        $_SESSION['activacion'] = $activacion['fecha_activacion'];
         $_SESSION['usuario_id'] = $user['id'];
         $_SESSION['usuario_email'] = $user['email'];
         $_SESSION['usuario_rol'] = $user['rol'];

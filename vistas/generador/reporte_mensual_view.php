@@ -7,7 +7,7 @@ require_once '../../procesos/admin/revisiones_controller.php';
 // Verificar si viene de navegación interna entre formularios
 if (isset($_GET['id']) && !isset($_SESSION['generador_id_reportando'])) {
     $_SESSION['generador_id_reportando'] = $_GET['id'];
-    $_SESSION['anio_reportando'] = date('Y', strtotime('-1 year'));
+    $_SESSION['anio_reportando'] = date('Y', strtotime('-1 year'));    
 }
 
 // Obtener datos del generador
@@ -334,7 +334,7 @@ if(isset($contingencia) && is_array($contingencia) && isset($contingencia['estad
                     
                     <!-- Datos del reporte mensual -->
                     <h6 class="text-muted mb-3">Cantidad de residuos peligrosos generados en atención en salud y otras actividades por mes (kg)</h6>
-                    <div class="meses-grid">
+                    <div class="row g-3">   <!-- ← Cambio: grid de 4 columnas -->
                         <?php
                         $meses = [
                             1 => 'Enero', 2 => 'Febrero', 3 => 'Marzo', 4 => 'Abril',
@@ -351,16 +351,18 @@ if(isset($contingencia) && is_array($contingencia) && isset($contingencia['estad
                                 }
                             }
                         ?>
-                        <div class="mes-item">
-                            <span class="mes-nombre"><?= $nombre_mes ?></span>
-                            <input type="number" step="0.01" min="0" 
-                                name="meses[<?= $id_mes ?>]" 
-                                value="<?= $valor_actual ?>"
-                                class="form-control form-control-sm mes-cantidad 
-                                        <?= !$modo_edicion ? 'bg-light' : '' ?>" 
-                                placeholder="0.00" 
-                                <?= $readonly ?>
-                                <?= !$modo_edicion ? 'style="background-color: #f8f9fa; border-color: #dee2e6;"' : '' ?>>
+                        <div class="col-6 col-md-3">   <!-- ← Cambio: 4 por fila en desktop -->
+                            <div class="mes-item">
+                                <span class="mes-nombre"><?= $nombre_mes ?></span>
+                                <input type="number" step="0.01" min="0" 
+                                    name="meses[<?= $id_mes ?>]" 
+                                    value="<?= $valor_actual ?>"
+                                    class="form-control form-control-sm mes-cantidad 
+                                            <?= !$modo_edicion ? 'bg-light' : '' ?>" 
+                                    placeholder="0.00" 
+                                    <?= $readonly ?>
+                                    <?= !$modo_edicion ? 'style="background-color: #f8f9fa; border-color: #dee2e6;"' : '' ?>>
+                            </div>
                         </div>
                         <?php endforeach; ?>
                     </div>

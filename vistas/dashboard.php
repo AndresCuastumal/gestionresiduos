@@ -10,8 +10,9 @@ if (!isset($_SESSION['usuario_id'])) {
 
 // Obtener rol del usuario para permisos
 $rol = $_SESSION['usuario_rol'];
-$fecha_limite = strtotime('2026-10-23');
+$fecha_limite = $_SESSION['activacion']; // Fecha límite de activación desde la sesión
 $fecha_actual = time();
+$base_url = '../';
 include '../includes/header.php'; // Incluye el encabezado HTML
 ?>
         <!-- Sección hero con explicación -->

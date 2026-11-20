@@ -7,3 +7,4 @@ debug.log
 .env.*.local
 /vendor/
 *.sql.original
+/procesos/admin/certificados/*.pdf
