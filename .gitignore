@@ -8,3 +8,4 @@ debug.log
 /vendor/
 *.sql.original
 /procesos/admin/certificados/*.pdf
+/procesos/generador/soportes_generador/*.pdf
