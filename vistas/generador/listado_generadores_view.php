@@ -281,20 +281,7 @@ function getIconoTooltip($tipo, $habilitado, $estado, $rechazados) {
 </style>
 <!-- Contenedor principal -->
 <div class="container my-4">
-    <!-- Mensajes de éxito/error -->
-    <?php if (isset($_SESSION['mensaje_exito'])): ?>
-        <div class="alert alert-success alert-dismissible fade show">
-            <?php echo $_SESSION['mensaje_exito']; unset($_SESSION['mensaje_exito']); ?>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    <?php endif; ?>
-
-    <?php if (isset($_SESSION['error'])): ?>
-        <div class="alert alert-danger alert-dismissible fade show">
-            <?php echo $_SESSION['error']; unset($_SESSION['error']); ?>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    <?php endif; ?>
+    
 
     <!-- Breadcrumb y botón de añadir -->
     <nav class="mb-3">

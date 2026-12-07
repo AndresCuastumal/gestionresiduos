@@ -83,13 +83,12 @@ class ReporteMensualController {
                     $stmt->execute([$generador_id, $id_mes, $datos['anio'], $total_kg]);
                 }
             }
-            
+            // Actualizar categoría del generador
+            $this->actualizarCategoriaRevision($generador_id, $datos['anio']);
+
             // ===== ACTUALIZAR REVISIÓN ANUAL =====
             $this->actualizarRevisionAnual($generador_id, $datos['anio'], $nombre_archivo);
             // ============================================
-            
-            // Actualizar categoría del generador
-            $this->actualizarCategoriaGenerador($generador_id, $datos['anio']);
             
             $this->conn->commit();
             
@@ -171,66 +170,105 @@ class ReporteMensualController {
         // Si no existe el registro, se creará cuando el usuario confirme todo
     }
     
-    private function actualizarCategoriaGenerador($generador_id, $anio) {
+    /**
+     * Calcula la categoría y la media_total del año y las guarda
+     * en revisiones_anuales (por generador + año).
+     *
+     * También actualiza generador.categoria / generador.media_total
+     * como "último valor" para compatibilidad con vistas existentes.
+     */
+    private function actualizarCategoriaRevision($generador_id, $anio) {
         try {
-            // Obtener todos los datos mensuales del año
-            $stmt = $this->conn->prepare("SELECT id_mes, total_kg FROM cantidad_x_mes 
-                                        WHERE id_generador = ? AND anio = ? 
-                                        ORDER BY id_mes");
+            // 1. Obtener todos los datos mensuales del año
+            $stmt = $this->conn->prepare("
+                SELECT id_mes, total_kg
+                FROM cantidad_x_mes
+                WHERE id_generador = ? AND anio = ?
+                ORDER BY id_mes
+            ");
             $stmt->execute([$generador_id, $anio]);
             $datos_mensuales = $stmt->fetchAll(PDO::FETCH_ASSOC);
             
-            // Crear array con todos los meses (1-12) con valores 0 si no existen
+            // 2. Completar los 12 meses con 0 si faltan
             $meses_completos = array_fill(1, 12, 0);
             foreach ($datos_mensuales as $dato) {
-                $meses_completos[$dato['id_mes']] = (float)$dato['total_kg'];
+                $meses_completos[(int)$dato['id_mes']] = (float)$dato['total_kg'];
             }
             
-            // Calcular promedios móviles de 6 meses para meses 7-12
+            // 3. Promedios móviles de 6 meses para meses 7..12
             $medias_moviles = [];
             for ($mes = 7; $mes <= 12; $mes++) {
-                $suma = 0;
+                $suma          = 0;
                 $meses_validos = 0;
-                
-                // Sumar los últimos 6 meses (desde mes-5 hasta mes)
                 for ($i = $mes - 5; $i <= $mes; $i++) {
-                    if ($i >= 1) { // Asegurar que no sea mes negativo
+                    if ($i >= 1) {
                         $suma += $meses_completos[$i];
                         $meses_validos++;
                     }
                 }
-                
-                // Calcular media solo si hay meses válidos
-                $media = ($meses_validos > 0) ? $suma / $meses_validos : 0;
-                $medias_moviles[$mes] = $media;
+                $medias_moviles[$mes] = ($meses_validos > 0) ? $suma / $meses_validos : 0;
             }
             
-            // Calcular media total de los últimos 6 meses del año
-            $suma_medias = array_sum($medias_moviles);
-            $media_total = (count($medias_moviles) > 0) ? $suma_medias / count($medias_moviles) : 0;
+            // 4. Media total = promedio de los 6 promedios móviles
+            $media_total = count($medias_moviles) > 0
+                ? array_sum($medias_moviles) / count($medias_moviles)
+                : 0;
             
-            // Determinar categoría según los rangos especificados
+            // 5. Determinar categoría según rangos
             if ($media_total >= 1000) {
                 $categoria = 'Gran generador';
-            } elseif ($media_total >= 100 && $media_total < 1000) {
+            } elseif ($media_total >= 100) {
                 $categoria = 'Mediano generador';
-            } elseif ($media_total >= 10 && $media_total < 100) {
+            } elseif ($media_total >= 10) {
                 $categoria = 'Pequeño generador';
             } else {
                 $categoria = 'Micro generador';
             }
             
-            // Guardar la categoría y la media total para referencia
-            $stmt = $this->conn->prepare("UPDATE generador 
-                                        SET categoria = ?, media_total = ?, fecha_actualizacion = NOW() 
-                                        WHERE id = ?");
+            // 6. Guardar en revisiones_anuales (registro por generador + año)
+            //    Si no existe el registro, lo creamos.
+            $stmt = $this->conn->prepare("
+                SELECT COUNT(*) FROM revisiones_anuales
+                WHERE generador_id = ? AND anio = ?
+            ");
+            $stmt->execute([$generador_id, $anio]);
+            $existe = $stmt->fetchColumn() > 0;
+            
+            if ($existe) {
+                $stmt = $this->conn->prepare("
+                    UPDATE revisiones_anuales
+                    SET categoria   = ?,
+                        media_total = ?
+                    WHERE generador_id = ? AND anio = ?
+                ");
+                $stmt->execute([$categoria, $media_total, $generador_id, $anio]);
+            } else {
+                $stmt = $this->conn->prepare("
+                    INSERT INTO revisiones_anuales
+                        (generador_id, anio, categoria, media_total, formulario_mensual, estado_general, categoria, media_total)
+                    VALUES (?, ?, ?, ?, 'pendiente', 'pendiente', NULL, NULL)
+                ");
+                $stmt->execute([$generador_id, $anio, $categoria, $media_total]);
+                error_log("Inserción revisiones_anuales: " . ($stmt ? 'ÉXITO' : 'FALLÓ'));
+            }
+            
+            // 7. (OPCIONAL) Reflejar el valor más reciente en generador
+            //    para no romper vistas que aún lean de ahí.
+            $stmt = $this->conn->prepare("
+                UPDATE generador
+                SET categoria          = ?,
+                    media_total        = ?,
+                    fecha_actualizacion = NOW()
+                WHERE id = ?
+            ");
             $stmt->execute([$categoria, $media_total, $generador_id]);
             
-            // Para debugging (opcional)
-            error_log("Generador $generador_id - Media total: $media_total - Categoría: $categoria");
+            error_log("✅ [Año $anio] Generador $generador_id - Media: $media_total - Cat: $categoria");
+            
+            return ['categoria' => $categoria, 'media_total' => $media_total];
             
         } catch (PDOException $e) {
-            error_log("Error al actualizar categoría: " . $e->getMessage());
+            error_log("❌ Error al actualizar categoría/revisión: " . $e->getMessage());
             throw new Exception("Error al calcular categoría del generador");
         }
     }

@@ -135,6 +135,7 @@ if (!$reporte_confirmado && $modo_edicion) {
     $menu_navegacion_activo = $formularios_completos;
 }
 ?>
+
 <?php
 // ✅ NUEVO: Mensaje específico para formularios rechazados
 if ($estado_formulario_contingencias === 'rechazado'): ?>
