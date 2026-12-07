@@ -275,7 +275,7 @@ class CertificadoPdfController {
         // Mapeo: etiqueta visible => palabra clave en categoria_norm
         $tipos = [
             'Micro'    => 'micro',
-            'Pequeño'  => 'pequeno',
+            'Pequeño'  => 'pequeño',
             'Mediano'  => 'mediano',
             'Grande'   => 'grande',
         ];
