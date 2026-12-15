@@ -10,4 +10,5 @@ try {
 } catch(PDOException $e) {
     die("Error de conexión: " . $e->getMessage());
 }
+define('BASE_URL', '/gestionResiduos/');
 ?>
