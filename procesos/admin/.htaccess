@@ -1,0 +1,4 @@
+# Require all denied
+<Files "test_pdf.php">
+    Require all granted
+</Files>

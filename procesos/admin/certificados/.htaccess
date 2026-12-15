@@ -1,0 +1,5 @@
+# Require all denied
+# En gestionResiduos/procesos/admin/.htaccess o el que corresponda
+<Files "test_pdf.php">
+    Require all granted
+</Files>

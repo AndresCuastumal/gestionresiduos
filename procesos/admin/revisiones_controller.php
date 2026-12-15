@@ -173,7 +173,7 @@ class RevisionesController {
             // Verificar si es necesario enviar notificaciones
             $this->verificarNotificaciones($data['generador_id'], $data['anio']);
         }        
-        return $success;
+        return $success;        
     }
     
     /**
@@ -929,6 +929,46 @@ class RevisionesController {
      */
     public function usuarioPuedeEditarFormulario($generador_id, $anio, $tipo_formulario) {
         return $this->generadorPuedeCorregirFormulario($generador_id, $anio, $tipo_formulario);
+    }
+
+    /**
+     * Registra una observación de rechazo/corrección en el histórico.
+     * Devuelve el ID del registro insertado o false en caso de error.
+     */
+    public function registrarObservacion($revision_anual_id, $generador_id, $anio, $formulario, $observacion, $estado = 'rechazado', $revisado_por = null, $nombre_revisor = null) {
+        try {
+            // Validar formulario
+            if (!in_array($formulario, ['mensual', 'accidentes', 'contingencias'], true)) {
+                throw new Exception("Formulario inválido: $formulario");
+            }
+            
+            // Calcular el intento: contar cuántas observaciones previas hay para ese formulario + 1
+            $stmt = $this->conn->prepare("
+                SELECT COUNT(*) FROM observaciones_revision
+                WHERE revision_anual_id = ? AND formulario = ?
+            ");
+            $stmt->execute([$revision_anual_id, $formulario]);
+            $intento = ((int)$stmt->fetchColumn()) + 1;
+            
+            // Insertar
+            $stmt = $this->conn->prepare("
+                INSERT INTO observaciones_revision
+                    (revision_anual_id, generador_id, anio, formulario,
+                    observacion, estado, intento, revisado_por, nombre_revisor, fecha_observacion)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
+            ");
+            $stmt->execute([
+                $revision_anual_id, $generador_id, $anio, $formulario,
+                $observacion, $estado, $intento, $revisado_por, $nombre_revisor
+            ]);
+            
+            error_log("✅ Observación registrada: gen=$generador_id año=$anio form=$formulario intento=$intento");
+            return (int)$this->conn->lastInsertId();
+            
+        } catch (Exception $e) {
+            error_log("❌ Error registrando observación: " . $e->getMessage());
+            return false;
+        }
     }
 }
 ?>

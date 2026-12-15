@@ -316,35 +316,43 @@ class CertificadoPdfController {
         $conting_lista = [
             ['Incendios en las áreas de almacenamiento de residuos.',
              $contingencias['incendios_numero']    ?? '',
-             $contingencias['incendios_acciones'] ?? ''],
+             $contingencias['incendios_acciones'] ?? '',
+             $contingencias['incendios_otra_accion'] ?? ''],
             ['Inundación en las áreas de almacenamiento de residuos. (en los casos que aplique)',
              $contingencias['inundaciones_numero']    ?? '',
              $contingencias['inundaciones_acciones'] ?? ''],
             ['Interrupción del suministro de agua para las actividades de limpieza y desinfección dentro del marco de la gestión interna de residuos.',
              $contingencias['agua_numero']    ?? '',
-             $contingencias['agua_acciones'] ?? ''],
+             $contingencias['agua_acciones'] ?? '',
+             $contingencias['agua_otra_accion'] ?? ''],
             ['Interrupción del suministro de energía en las unidades de almacenamiento de residuos y sistemas de refrigeración.',
              $contingencias['energia_numero']    ?? '',
-             $contingencias['energia_acciones'] ?? ''],
+             $contingencias['energia_acciones'] ?? '',
+             $contingencias['energia_otra_accion'] ?? ''],
             ['Derrame de residuos con características corrosivas, reactivas, explosivas, tóxicas, inflamables y con riesgo biológico o infeccioso, según lo evidenciado en el diagnóstico.',
              $contingencias['derrames_numero']    ?? '',
-             $contingencias['derrames_acciones'] ?? ''],
+             $contingencias['derrames_acciones'] ?? '',
+             $contingencias['derrames_otra_accion'] ?? ''],
             ['Interrupción temporal del servicio de recolección.',
              $contingencias['recoleccion_numero']    ?? '',
-             $contingencias['recoleccion_acciones'] ?? ''],
+             $contingencias['recoleccion_acciones'] ?? '',
+             $contingencias['recoleccion_otra_accion'] ?? ''],
             ['Alteración de las condiciones operativas que incrementen la generación de residuos.',
              $contingencias['operativas_numero']    ?? '',
-             $contingencias['operativas_acciones'] ?? ''],
+             $contingencias['operativas_acciones'] ?? '',
+             $contingencias['operativas_otra_accion'] ?? ''],
         ];
         
         $filas_conting = '';
         foreach ($conting_lista as $item) {
             $desc   = htmlspecialchars($item[0]);
             $num    = htmlspecialchars((string)$item[1]);
-            $accion = htmlspecialchars((string)$item[2]);
+            $accion = htmlspecialchars((string)$item[2]); 
+            $otra_accion = htmlspecialchars((string)$item[3]);
+           
             $filas_conting .= "<tr><td class='desc'>" . $desc . "</td>"
                             . "<td class='center'>" . $num . "</td>"
-                            . "<td class='center'>" . $accion . "</td></tr>";
+                            . "<td class='center'>" . $accion . ", " . $otra_accion . "</td>";
         }
         
         // ============ AUDITORÍAS ============

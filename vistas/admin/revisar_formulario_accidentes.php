@@ -107,22 +107,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     ];
     
     try {
-        if ($revisionController->actualizarRevisionAccidentes($data)) {
-            $_SESSION['success'] = "Revisión de capacitaciones y accidentes actualizada correctamente";
-            
-            // Determinar a qué formulario redirigir
-            $siguiente_formulario = $revisionController->determinarSiguienteFormulario($generador_id, $anio);
-            
-            // Verificar si todos están aprobados
-            if ($revisionController->verificarFormulariosCompletos($generador_id, $anio)) {
-                $_SESSION['info'] = "¡Todos los formularios han sido aprobados!";
+    if ($revisionController->actualizarRevisionAccidentes($data)) {   // ✅ CORREGIDO
+        $_SESSION['success'] = "Revisión de capacitaciones y accidentes actualizada correctamente";
+        
+        // ✅ NUEVO: Registrar la observación en el histórico
+        if ($estado === 'rechazado' || !empty($observaciones)) {
+            $stmt_rev = $conn->prepare("SELECT id FROM revisiones_anuales WHERE generador_id = ? AND anio = ?");
+            $stmt_rev->execute([$generador_id, $anio]);
+            $revision_anual_id = (int)$stmt_rev->fetchColumn();
+
+            if ($revision_anual_id > 0) {
+                $revisionController->registrarObservacion(
+                    $revision_anual_id,
+                    $generador_id,
+                    $anio,
+                    'accidentes',   // ✅ CORRECTO
+                    $observaciones,
+                    $estado === 'rechazado' ? 'rechazado' : 'correccion',
+                    $_SESSION['usuario_id'],
+                    $_SESSION['usuario_nombre'] ?? null
+                );
             }
-            
-            header("Location: $siguiente_formulario");
-            exit();
-        } else {
-            $_SESSION['error'] = "Error al actualizar la revisión";
         }
+        // ✅ FIN NUEVO
+        
+        $siguiente_formulario = $revisionController->determinarSiguienteFormulario($generador_id, $anio);
+        
+        if ($revisionController->verificarFormulariosCompletos($generador_id, $anio)) {
+            $_SESSION['info'] = "¡Todos los formularios han sido aprobados!";
+        }
+        
+        header("Location: $siguiente_formulario");
+        exit();
+    } else {
+        $_SESSION['error'] = "Error al actualizar la revisión";
+    }
     } catch (Exception $e) {
         $_SESSION['error'] = $e->getMessage();
     }

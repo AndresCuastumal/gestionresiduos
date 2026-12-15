@@ -109,7 +109,7 @@ include '../../includes/header.php';
                                         <?= $certificado['fecha_finalizacion'] ? date('d/m/Y', strtotime($certificado['fecha_finalizacion'])) : 'No disponible' ?>
                                     </td>
                                     <td>
-                                        <a href="../../procesos/admin/certificados/<?= $certificado['certificado_pdf'] ?>" 
+                                        <a href="../descargar_certificado.php?id=<?= $certificado['generador_id'] ?>&anio=<?= $anio_actual ?>" 
                                            target="_blank"
                                            class="btn btn-sm btn-outline-danger"
                                            title="Descargar Certificado">
